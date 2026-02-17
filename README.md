@@ -1,64 +1,94 @@
-# AI Experts Assignment (JS/TS)
+# AI Software Engineer Assignment (TS)
 
-This assignment evaluates your ability to:
+This repository demonstrates setting up a small TypeScript project, reproducing a bug in the HttpClient, applying a minimal fix, and running tests locally and in Docker.
 
-- set up a small JavaScript/TypeScript project to run reliably (locally + in Docker),
-- pin dependencies for reproducible installs,
-- write focused tests to reproduce a bug,
-- implement a minimal, reviewable fix.
+## Project Setup
 
-## What you will do
+1. **Initialize project**
 
-### 1) Dockerfile (required)
+```bash
+npm init -y
+```
 
-Create a `Dockerfile` so the project can run the test suite in a non-interactive, CI-style environment.
+2. **Install development dependencies**
 
-Requirements:
+```bash
+npm install --save-dev vitest typescript @types/node
+```
 
-- Your Docker image must run the test suite by default using npm test.
-- Ensure npm test works in a clean environment (Docker) without manual steps.
-- The build must install dependencies from package.json using npm install.
-- The image must run tests by default (use: `CMD ["npm", "test"]`).
+- vitest → test runner
 
-### 2) Pin dependencies (required)
+- typescript → TS compiler
 
-- Pin dependency versions in package.json (no ^ / ~; use exact x.y.z).
-- Do not commit lockfiles (package-lock.json, yarn.lock, pnpm-lock.yaml).
+- @types/node → Node.js types
 
-### 3) README updates (required)
+3. **Initialize TypeScript**
 
-Update this README to include:
+```bash
+npx tsc --init
+```
 
-- how to run the tests locally,
-- how to build and run tests with Docker.
+tsconfig.json settings:
 
-### 4) Find + fix a bug (required)
+```bash
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  }
+}
+```
 
-There is a bug somewhere in this repository.
+4. **Add test script in package.json:**
 
-Your tasks:
+```bash
+"scripts": {
+  "test": "vitest"
+}
+```
 
-- Identify the bug through reading code and/or running tests.
-- Write tests that reproduce the bug (tests should fail on the current code).
-- Apply the smallest possible fix to make the tests pass.
-- Keep the change minimal and reviewable (no refactors).
+### Running Tests Locally
 
-## Constraints
+```bash
+npm test
+```
 
-- Keep changes minimal and reviewable.
-- Do not refactor unrelated code.
-- Do not introduce extra tooling unless required.
-- You may add tests and the smallest code change needed to fix the bug.
+- Initially, one test fails (plain object token) → reproduces the bug
 
-### 5) EXPLANATION.md (required)
+- After applying the fix in httpClient.ts, all tests pass
 
-Create `EXPLANATION.md` (max 250 words) containing:
+### Docker Setup
 
-- **What was the bug?**
-- **Why did it happen?**
-- **Why does your fix solve it?**
-- **One realistic case / edge case your tests still don’t cover**
+Dockerfile:
 
-## Submission
+```bash
+FROM node:20-alpine
+WORKDIR /app
+COPY package.json ./
+RUN npm install
+COPY . .
+CMD ["npm", "test"]
+```
 
-- Submit a public GitHub repository URL containing your solution to the Google form link provided.
+Build and run:
+
+```bash
+docker build -t ai-assignment .
+docker run --rm ai-assignment
+```
+
+- Tests run automatically in a clean CI-style container
+
+## Notes
+
+- Dependencies are pinned in package.json (no ^ or ~)
+
+- package-lock.json is not committed
+
+- Minimal fix applied to handle all invalid token cases
+
+- Tests cover valid, missing, and plain object tokens

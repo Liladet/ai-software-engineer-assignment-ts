@@ -30,4 +30,5 @@ describe("HttpClient OAuth2 behavior", () => {
 
     expect(resp.headers.Authorization).toBe("Bearer fresh-token");
   });
+
 });
